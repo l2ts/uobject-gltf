@@ -1,6 +1,6 @@
 {
     "name": "@ritsuwastaken/uobject-gltf",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "import and export unreal engine 1 and 2 static meshes as gltf and glb with @ritsuwastaken/uobject",
     "type": "module",
     "sideEffects": false,
