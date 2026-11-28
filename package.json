@@ -1,6 +1,6 @@
 {
     "name": "@l2ts/uobject-gltf",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "description": "import and export unreal engine 1 and 2 static meshes as gltf and glb with @l2ts/uobject",
     "type": "module",
     "sideEffects": false,
