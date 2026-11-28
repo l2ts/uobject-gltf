@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Document } from "@gltf-transform/core";
-import type { StaticMesh } from "@ritsuwastaken/uobject";
+import type { StaticMesh } from "@l2ts/uobject";
 import { exportStaticMesh, GltfError, importStaticMesh, readGltf, writeGltf } from "../src/index.ts";
 
 const fixture = () => {

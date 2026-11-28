@@ -1,20 +1,20 @@
-# @ritsuwastaken/uobject-gltf
+# @l2ts/uobject-gltf
 
-import and export Unreal Engine 1 and 2 static meshes as glTF and GLB with [@ritsuwastaken/uobject](https://github.com/ritsuwastaken/uobject)
+import and export Unreal Engine 1 and 2 static meshes as glTF and GLB with [@l2ts/uobject](https://github.com/l2ts/uobject)
 
 ## Usage
 
 ```bash
-npm install @ritsuwastaken/uobject-gltf
+npm install @l2ts/uobject-gltf
 ```
 
 ### Import
 
 ```ts
 import { readFile, writeFile } from "node:fs/promises";
-import { build, findExport, parse } from "@ritsuwastaken/upackage";
-import { readStaticMesh, relocators, writeStaticMesh } from "@ritsuwastaken/uobject";
-import { importStaticMesh, readGltf } from "@ritsuwastaken/uobject-gltf";
+import { build, findExport, parse } from "@l2ts/upackage";
+import { readStaticMesh, relocators, writeStaticMesh } from "@l2ts/uobject";
+import { importStaticMesh, readGltf } from "@l2ts/uobject-gltf";
 
 const pkg = parse(await readFile("Props.usx"));
 const ref = findExport(pkg, "Barrel");
@@ -31,9 +31,9 @@ await writeFile("Props.usx", build(pkg, { relocators }));
 
 ```ts
 import { readFile, writeFile } from "node:fs/promises";
-import { findExport, parse } from "@ritsuwastaken/upackage";
-import { readStaticMesh } from "@ritsuwastaken/uobject";
-import { exportStaticMesh, writeGltf } from "@ritsuwastaken/uobject-gltf";
+import { findExport, parse } from "@l2ts/upackage";
+import { readStaticMesh } from "@l2ts/uobject";
+import { exportStaticMesh, writeGltf } from "@l2ts/uobject-gltf";
 
 const pkg = parse(await readFile("Props.usx"));
 const mesh = readStaticMesh(pkg, findExport(pkg, "Barrel"));

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Document, Primitive, WebIO } from "@gltf-transform/core";
-import { addName, build, parse, writeProperties, type Package } from "@ritsuwastaken/upackage";
-import { readStaticMesh, relocators, writeStaticMesh, type StaticMesh } from "@ritsuwastaken/uobject";
+import { addName, build, parse, writeProperties, type Package } from "@l2ts/upackage";
+import { readStaticMesh, relocators, writeStaticMesh, type StaticMesh } from "@l2ts/uobject";
 import { GltfError, importStaticMesh, readGltf } from "../src/index.ts";
 
 const quad = (options: { materials?: number; mode?: number; matrix?: number[]; scale?: [number, number, number] } = {}) => {

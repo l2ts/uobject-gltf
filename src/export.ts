@@ -1,5 +1,5 @@
 import { Document, type Accessor } from "@gltf-transform/core";
-import type { StaticMesh } from "@ritsuwastaken/uobject";
+import type { StaticMesh } from "@l2ts/uobject";
 import type { ImportedMaterial } from "./import.ts";
 import { GltfError } from "./error.ts";
 

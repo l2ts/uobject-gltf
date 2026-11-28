@@ -1,5 +1,5 @@
 import { Primitive, type Document, type mat4, type Material, type Node } from "@gltf-transform/core";
-import type { Box, StaticMesh, StaticMeshTriangle, StaticMeshVertex, UV } from "@ritsuwastaken/uobject";
+import type { Box, StaticMesh, StaticMeshTriangle, StaticMeshVertex, UV } from "@l2ts/uobject";
 import { GltfError } from "./error.ts";
 
 export interface ImportedMaterial {

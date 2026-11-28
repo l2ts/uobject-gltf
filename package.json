@@ -1,7 +1,7 @@
 {
-    "name": "@ritsuwastaken/uobject-gltf",
+    "name": "@l2ts/uobject-gltf",
     "version": "1.0.1",
-    "description": "import and export unreal engine 1 and 2 static meshes as gltf and glb with @ritsuwastaken/uobject",
+    "description": "import and export unreal engine 1 and 2 static meshes as gltf and glb with @l2ts/uobject",
     "type": "module",
     "sideEffects": false,
     "main": "./dist/index.js",
@@ -35,16 +35,16 @@
     },
     "dependencies": {
         "@gltf-transform/core": "^4.5.1",
-        "@ritsuwastaken/uobject": "^1.0.3"
+        "@l2ts/uobject": "^1.0.3"
     },
     "devDependencies": {
-        "@ritsuwastaken/upackage": "^1.1.1",
+        "@l2ts/upackage": "^1.1.1",
         "@types/node": "^22.20.5",
         "typescript": "7.0.2"
     },
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/ritsuwastaken/uobject-gltf.git"
+        "url": "git+https://github.com/l2ts/uobject-gltf.git"
     },
     "engines": {
         "node": ">=22"
