@@ -13,7 +13,10 @@ export function exportStaticMesh(mesh: StaticMesh, options: StaticMeshExportOpti
   return exportGeometry(mesh, options);
 }
 
-export function exportGeometry(mesh: Pick<StaticMesh, "vertices" | "uvs" | "colors" | "sections" | "indices">, options: StaticMeshExportOptions = {}): Document {
+type Geometry = Pick<StaticMesh, "vertices" | "uvs" | "colors" | "sections" | "indices">;
+type Normal = Geometry["vertices"][number]["normal"];
+
+export function exportGeometry(mesh: Geometry, options: StaticMeshExportOptions = {}, sectionNormals?: ReadonlyMap<number, ReadonlyMap<number, Normal>>): Document {
   const scale = options.scale ?? 52.5;
   if (!Number.isFinite(scale) || scale <= 0) throw new GltfError("Scale must be a positive finite number");
   if (!mesh.vertices.length) throw new GltfError("The mesh has no vertices");
@@ -24,12 +27,13 @@ export function exportGeometry(mesh: Pick<StaticMesh, "vertices" | "uvs" | "colo
     return document.createAccessor().setType(type).setBuffer(buffer).setArray(array);
   };
   const position = accessor("VEC3", new Float32Array(mesh.vertices.flatMap(({ position: p }) => [-p.y / scale, p.z / scale, p.x / scale])));
-  const normal = accessor("VEC3", new Float32Array(mesh.vertices.flatMap(({ normal: n }) => {
+  const normals = (overrides?: ReadonlyMap<number, Normal>) => accessor("VEC3", new Float32Array(mesh.vertices.flatMap(({ normal }, i) => {
+    const n = overrides?.get(i) ?? normal;
     if (![n.x, n.y, n.z].every(Number.isFinite)) throw new GltfError("The mesh contains non-finite normals");
     const length = Math.hypot(n.x, n.y, n.z);
     return length ? [-n.y / length, n.z / length, n.x / length] : [0, 1, 0];
   })));
-  const attributes: [string, Accessor][] = [["POSITION", position], ["NORMAL", normal]];
+  const attributes: [string, Accessor][] = [["POSITION", position], ["NORMAL", normals()]];
   mesh.uvs.forEach((stream, index) => {
     if (stream.coordinates.length !== mesh.vertices.length) throw new GltfError(`UV stream ${index} does not match the vertex count`);
     attributes.push([`TEXCOORD_${index}`, accessor("VEC2", new Float32Array(stream.coordinates.flatMap(({ u, v }) => [u, v])))]);
@@ -72,6 +76,8 @@ export function exportGeometry(mesh: Pick<StaticMesh, "vertices" | "uvs" | "colo
     if (!source?.alphaMode && mesh.colors.some((color) => (color >>> 24) < 255)) material.setAlphaMode("BLEND");
     const primitive = document.createPrimitive().setMaterial(material).setIndices(accessor("SCALAR", mesh.vertices.length > 65535 ? new Uint32Array(indices) : new Uint16Array(indices)));
     for (const [semantic, attribute] of attributes) primitive.setAttribute(semantic, attribute);
+    const overrides = sectionNormals?.get(slot);
+    if (overrides?.size) primitive.setAttribute("NORMAL", normals(overrides));
     output.addPrimitive(primitive);
   });
   if (!output.listPrimitives().length) throw new GltfError("The mesh has no triangles");

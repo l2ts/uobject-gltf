@@ -78,6 +78,36 @@ const fixture = () => {
   return { mesh, animation };
 };
 const near = (actual: number, expected: number) => assert.ok(Math.abs(actual - expected) < 1e-6, `${actual} != ${expected}`);
+
+test("smooths UV seams in selected raw sections with a uniform smoothing mask", () => {
+  const { mesh } = fixture();
+  mesh.raw.points.push({ x: 0, y: 0, z: 1 });
+  mesh.raw.influences.push({ vertex: 3, bone: 1, weight: 1 });
+  mesh.raw.wedges.push({ vertex: 0, u: 1, v: 1 }, { vertex: 3, u: 0, v: 1 });
+  mesh.raw.faces.push(
+    { wedges: [3, 4, 1], material: 0, auxMaterial: 0, smoothingGroups: 1 },
+    { wedges: [0, 1, 2], material: 2, auxMaterial: 0, smoothingGroups: 1 },
+  );
+  const primitives = (smoothNormalSlots?: number[]) => exportSkeletalMesh(mesh, { smoothNormalSlots })
+    .getRoot().listMeshes()[0].listPrimitives();
+  const normal = (primitive: ReturnType<typeof primitives>[number], wedge: number) =>
+    primitive.getAttribute("NORMAL")!.getElement(wedge, []);
+  const [plain] = primitives();
+  const [smoothed, other] = primitives([0]);
+  assert.notDeepEqual(normal(plain, 0), normal(plain, 3));
+  assert.deepEqual(normal(smoothed, 0), normal(smoothed, 3));
+  near(normal(smoothed, 0)[0], Math.SQRT1_2);
+  near(normal(smoothed, 0)[1], -Math.SQRT1_2);
+  assert.deepEqual(normal(other, 0), normal(plain, 0));
+  assert.notDeepEqual(smoothed.getAttribute("TEXCOORD_0")!.getElement(0, []),
+    smoothed.getAttribute("TEXCOORD_0")!.getElement(3, []));
+
+  mesh.raw.faces[1].smoothingGroups = 2;
+  const [mixed] = primitives([0]);
+  assert.deepEqual(normal(mixed, 0), normal(plain, 0));
+  assert.deepEqual(normal(mixed, 3), normal(plain, 3));
+});
+
 const translation = (animation: ReturnType<typeof exportSkeletalMesh>, name: string) => {
   const channel = animation.getRoot().listAnimations()[0].listChannels()
     .find((channel) => channel.getTargetNode()!.getName() === name && channel.getTargetPath() === "translation");

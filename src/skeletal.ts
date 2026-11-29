@@ -14,6 +14,7 @@ export interface SkeletalMeshExportOptions {
   boneMap?: Record<string, number>;
   loop?: boolean;
   meshTransform?: boolean;
+  smoothNormalSlots?: readonly number[];
 }
 
 type V3 = [number, number, number];
@@ -75,6 +76,8 @@ export function exportSkeletalMesh(mesh: SkeletalMesh, options: SkeletalMeshExpo
     return { position: p, normal: { x: 0, y: 0, z: 0 } };
   });
   const groups = new Map<number, number[]>();
+  const smoothSlots = new Set(options.smoothNormalSlots);
+  const smoothGroups = new Map<number, { mask: number; byPoint: Map<number, { x: number; y: number; z: number }> }>();
   for (const face of source.faces) {
     if (!Number.isInteger(face.material) || face.material < 0 || face.material > 65535) throw new GltfError("Invalid face material");
     if (face.wedges.some((i) => !Number.isInteger(i) || !vertices[i])) throw new GltfError("Face references a missing wedge");
@@ -89,6 +92,34 @@ export function exportSkeletalMesh(mesh: SkeletalMesh, options: SkeletalMeshExpo
     }
     if (!groups.has(face.material)) groups.set(face.material, []);
     groups.get(face.material)!.push(...face.wedges);
+    if ("smoothingGroups" in face && smoothSlots.has(face.material)) {
+      let group = smoothGroups.get(face.material);
+      if (!group) {
+        group = { mask: face.smoothingGroups, byPoint: new Map() };
+        smoothGroups.set(face.material, group);
+      }
+      if (group.mask !== face.smoothingGroups) group.mask = 0;
+      if (group.mask) {
+        for (const wedge of face.wedges) {
+          const point = source.wedges[wedge].vertex;
+          const normal = group.byPoint.get(point) ?? { x: 0, y: 0, z: 0 };
+          normal.x -= n.x;
+          normal.y -= n.y;
+          normal.z -= n.z;
+          group.byPoint.set(point, normal);
+        }
+      }
+    }
+  }
+  const sectionNormals = new Map<number, Map<number, { x: number; y: number; z: number }>>();
+  for (const [slot, { mask, byPoint }] of smoothGroups) {
+    if (!mask) continue;
+    const overrides = new Map<number, { x: number; y: number; z: number }>();
+    for (const wedge of groups.get(slot)!) {
+      const normal = byPoint.get(source.wedges[wedge].vertex)!;
+      if (normal.x || normal.y || normal.z) overrides.set(wedge, normal);
+    }
+    sectionNormals.set(slot, overrides);
   }
   const indices: number[] = [];
   const sections = Array.from({ length: [...groups.keys()].reduce((max, slot) => Math.max(max, slot), 0) + 1 }, (_, slot) => {
@@ -97,7 +128,7 @@ export function exportSkeletalMesh(mesh: SkeletalMesh, options: SkeletalMeshExpo
     for (const value of values) indices.push(value);
     return section;
   });
-  const document = exportGeometry({ vertices, uvs: [{ coordinates: source.wedges.map(({ u, v }) => ({ u, v })), index: 0, revision: 0 }], colors: [], sections, indices }, { name: options.name ?? "SkeletalMesh", scale, materials: options.materials });
+  const document = exportGeometry({ vertices, uvs: [{ coordinates: source.wedges.map(({ u, v }) => ({ u, v })), index: 0, revision: 0 }], colors: [], sections, indices }, { name: options.name ?? "SkeletalMesh", scale, materials: options.materials }, sectionNormals);
   const root = document.getRoot();
   const scene = root.getDefaultScene()!;
   const meshNode = scene.listChildren()[0];
