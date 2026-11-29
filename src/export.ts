@@ -10,6 +10,10 @@ export interface StaticMeshExportOptions {
 }
 
 export function exportStaticMesh(mesh: StaticMesh, options: StaticMeshExportOptions = {}): Document {
+  return exportGeometry(mesh, options);
+}
+
+export function exportGeometry(mesh: Pick<StaticMesh, "vertices" | "uvs" | "colors" | "sections" | "indices">, options: StaticMeshExportOptions = {}): Document {
   const scale = options.scale ?? 52.5;
   if (!Number.isFinite(scale) || scale <= 0) throw new GltfError("Scale must be a positive finite number");
   if (!mesh.vertices.length) throw new GltfError("The mesh has no vertices");
@@ -52,13 +56,20 @@ export function exportStaticMesh(mesh: StaticMesh, options: StaticMeshExportOpti
     if (!indices.length) return;
     const source = options.materials?.[slot];
     const material = document.createMaterial(source?.name ?? `Material${slot}`).setMetallicFactor(0).setRoughnessFactor(1);
+    if (source?.alphaMode) material.setAlphaMode(source.alphaMode);
+    if (source?.alphaCutoff !== undefined) {
+      if (!Number.isFinite(source.alphaCutoff) || source.alphaCutoff < 0 || source.alphaCutoff > 1) throw new GltfError("Alpha cutoff must be between zero and one");
+      material.setAlphaCutoff(source.alphaCutoff);
+    }
+    if (source?.doubleSided !== undefined) material.setDoubleSided(source.doubleSided);
+    if (source?.extras) material.setExtras(structuredClone(source.extras));
     if (source?.texture) {
       const { name, mimeType, data } = source.texture;
       if (mimeType !== "image/png" && mimeType !== "image/jpeg") throw new GltfError(`Unsupported base color image type ${mimeType}`);
       if (!mesh.uvs.length) throw new GltfError(`Textured section ${slot} has no UV coordinates`);
       material.setBaseColorTexture(document.createTexture(name).setMimeType(mimeType).setImage(new Uint8Array(data)));
     }
-    if (mesh.colors.some((color) => (color >>> 24) < 255)) material.setAlphaMode("BLEND");
+    if (!source?.alphaMode && mesh.colors.some((color) => (color >>> 24) < 255)) material.setAlphaMode("BLEND");
     const primitive = document.createPrimitive().setMaterial(material).setIndices(accessor("SCALAR", mesh.vertices.length > 65535 ? new Uint32Array(indices) : new Uint16Array(indices)));
     for (const [semantic, attribute] of attributes) primitive.setAttribute(semantic, attribute);
     output.addPrimitive(primitive);

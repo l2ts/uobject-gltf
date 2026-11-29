@@ -72,6 +72,23 @@ test("reverses custom import scales", () => {
   assert.deepEqual(corners(importStaticMesh(document, { scale: 10 }).mesh), corners(mesh));
 });
 
+test("preserves explicit material settings and structured metadata through GLB", async () => {
+  const { mesh, materials } = fixture();
+  const extras = { materialGraph: { root: 0, nodes: [{ type: "Shader", inputs: { Opacity: 1 } }, { type: "Texture" }] } };
+  Object.assign(materials[0], { alphaMode: "MASK", alphaCutoff: 0.25, doubleSided: true, extras });
+  const document = await readGltf(await writeGltf(exportStaticMesh(mesh, { materials })));
+  const material = document.getRoot().listMaterials()[0];
+  assert.equal(material.getAlphaMode(), "MASK");
+  assert.equal(material.getAlphaCutoff(), 0.25);
+  assert.equal(material.getDoubleSided(), true);
+  assert.deepEqual(material.getExtras(), materials[0].extras);
+  const imported = importStaticMesh(document).materials[0];
+  assert.equal(imported.alphaMode, "MASK");
+  assert.equal(imported.alphaCutoff, 0.25);
+  assert.equal(imported.doubleSided, true);
+  assert.deepEqual(imported.extras, extras);
+});
+
 test("exports triangle strips using primitive counts and skips degenerate connectors", () => {
   const { mesh } = fixture();
   mesh.sections = [{ strip: 1, firstIndex: 0, minVertex: 0, maxVertex: 3, triangles: 99, primitives: 4 }];

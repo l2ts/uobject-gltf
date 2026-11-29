@@ -1,6 +1,7 @@
 # @l2ts/uobject-gltf
 
-import and export Unreal Engine 1 and 2 static meshes as glTF and GLB with [@l2ts/uobject](https://github.com/l2ts/uobject)
+Import and export Unreal Engine 1 and 2 static meshes, and export skeletal meshes
+and animations, as glTF and GLB with [@l2ts/uobject](https://github.com/l2ts/uobject).
 
 ## Usage
 
@@ -47,4 +48,19 @@ await writeFile("barrel.glb", await writeGltf(document));
 const { json, resources } = await writeGltf(document, "gltf");
 await writeFile("barrel.gltf", JSON.stringify(json, null, 2));
 for (const [uri, data] of Object.entries(resources)) await writeFile(uri, data);
+```
+
+### Skeletal export
+
+```ts
+import { readFile, writeFile } from "node:fs/promises";
+import { findExport, parse } from "@l2ts/upackage";
+import { readSkeletalMesh, readMeshAnimation } from "@l2ts/uobject";
+import { exportSkeletalMesh, writeGltf } from "@l2ts/uobject-gltf";
+
+const pkg = parse(await readFile("Characters.ukx"));
+const mesh = readSkeletalMesh(pkg, findExport(pkg, "Character"));
+const animation = readMeshAnimation(pkg, findExport(pkg, "Animations"));
+const document = exportSkeletalMesh(mesh, { animation, sequences: ["Idle"], loop: true });
+await writeFile("character.glb", await writeGltf(document));
 ```

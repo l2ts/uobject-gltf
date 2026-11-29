@@ -2,6 +2,7 @@ import { WebIO, type Document, type JSONDocument } from "@gltf-transform/core";
 
 export { GltfError } from "./error.ts";
 export { exportStaticMesh, type StaticMeshExportOptions } from "./export.ts";
+export { exportSkeletalMesh, type SkeletalMeshExportOptions } from "./skeletal.ts";
 export { importStaticMesh, type ImportedMaterial, type StaticMeshImport, type StaticMeshOptions } from "./import.ts";
 
 const glbMagic = 0x46546c67;

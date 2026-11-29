@@ -5,6 +5,10 @@ import { GltfError } from "./error.ts";
 export interface ImportedMaterial {
   name: string;
   texture?: { name: string; mimeType: string; data: Uint8Array };
+  alphaMode?: "OPAQUE" | "MASK" | "BLEND";
+  alphaCutoff?: number;
+  doubleSided?: boolean;
+  extras?: Record<string, unknown>;
 }
 
 export interface StaticMeshImport {
@@ -233,7 +237,13 @@ export function importStaticMesh(document: Document, options: StaticMeshOptions 
     const name = material?.getName() || `Material${index}`;
     const texture = material?.getBaseColorTexture();
     const image = texture?.getImage();
-    return texture && image ? { name, texture: { name: texture.getName() || texture.getURI() || `${name}Texture`, mimeType: texture.getMimeType(), data: image } } : { name };
+    const result: ImportedMaterial = { name };
+    if (texture && image) result.texture = { name: texture.getName() || texture.getURI() || `${name}Texture`, mimeType: texture.getMimeType(), data: image };
+    if (material?.getAlphaMode() !== undefined && material.getAlphaMode() !== "OPAQUE") result.alphaMode = material.getAlphaMode();
+    if (material?.getAlphaMode() === "MASK") result.alphaCutoff = material.getAlphaCutoff();
+    if (material?.getDoubleSided()) result.doubleSided = true;
+    if (material && Object.keys(material.getExtras()).length) result.extras = structuredClone(material.getExtras());
+    return result;
   });
 
   return { mesh, materials };
